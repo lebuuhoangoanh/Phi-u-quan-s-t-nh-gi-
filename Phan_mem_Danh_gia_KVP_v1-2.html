@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ thống Đánh giá Sàng lọc Phát triển Trẻ KVP (v1.0)</title>
+<style>
+  :root {
+    --primary: #1b365d;
+    --primary-light: #2c5282;
+    --accent: #0d9488;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  header .sub {
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button.action-btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #0f766e; }
+  .btn-secondary { background: #fff; color: var(--primary); border: 1px solid #cbd5e1; }
+  .btn-secondary:hover { background: #f8fafc; }
+
+  #toast-bar {
+    display: none;
+    max-width: 1200px;
+    margin: 12px auto 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #ecfdf5;
+    border: 1px solid #10b981;
+    color: #065f46;
+    font-weight: 600;
+    font-size: 0.92rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 16px auto 40px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: var(--primary);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  label.field-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+  }
+  input, select, textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+  }
+  .level-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .level-tab {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-size: 0.92rem;
+  }
+  .level-tab.active {
+    background: #eff6ff;
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .domain-block {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .domain-header {
+    background: #f8fafc;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .domain-title {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1rem;
+  }
+  .badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-mild { background: #fef3c7; color: #92400e; }
+  .badge-severe { background: #fee2e2; color: #991b1b; }
+  .badge-neutral { background: #e2e8f0; color: #475569; }
+  .indicator-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .indicator-row:last-child { border-bottom: none; }
+  .indicator-text { flex: 1; min-width: 240px; font-size: 0.95rem; }
+  .score-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .score-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .score-btn.selected-0 { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .score-btn.selected-1 { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .score-btn.selected-2 { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .domain-note {
+    padding: 8px 14px;
+    background: #fafafa;
+    border-top: 1px dashed #e2e8f0;
+  }
+  .domain-note input {
+    width: 100%;
+    font-size: 0.88rem;
+    padding: 6px 10px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 850px) {
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+  .kpi-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .kpi .k-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+  table.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  table.summary-table th, table.summary-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.summary-table th {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .chart-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .saved-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .saved-chip {
+    background: #e2e8f0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .saved-chip span.load-link { cursor: pointer; font-weight: 600; color: var(--primary); text-decoration: underline; }
+  .saved-chip button.del-btn { padding: 2px 6px; font-size: 0.75rem; background: #cbd5e1; border: none; border-radius: 4px; cursor: pointer; }
+
+  @media print {
+    body {
+      background: #fff;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13pt;
+      color: #000;
+    }
+    header, .no-print, #toast-bar, .level-tabs, .score-group, .domain-note { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; border: none; padding: 0; margin-bottom: 12px; }
+    #assessment-section { display: none !important; }
+    #print-header { display: block !important; text-align: center; margin-bottom: 14px; }
+    table.summary-table th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+    .badge { border: 1px solid #999; background: none !important; color: #000 !important; }
+    .print-signatures { display: flex !important; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
+  }
+  #print-header, .print-signatures { display: none; }
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>HỆ THỐNG KVP 1.0 – SÀNG LỌC PHÁT TRIỂN TRẺ</h1>
+    <div class="sub">Công cụ hỗ trợ quan sát, phân tích 11 lĩnh vực & xuất phiếu báo cáo cá nhân</div>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="action-btn btn-secondary" id="btn-new">+ Phiếu mới</button>
+    <button type="button" class="action-btn btn-secondary" id="btn-save">💾 Lưu hồ sơ</button>
+    <button type="button" class="action-btn btn-secondary" id="btn-export-doc">📄 Xuất file Word (.doc)</button>
+    <button type="button" class="action-btn btn-primary" id="btn-print">🖨️ In phiếu / Lưu PDF</button>
+  </div>
+</header>
+
+<div id="toast-bar">
+  <span id="toast-msg"></span>
+  <button type="button" id="toast-close" style="background:none;border:none;font-weight:bold;cursor:pointer;color:#065f46;">✕</button>
+</div>
+
+<div class="container">
+
+  <!-- Hồ sơ đã lưu -->
+  <div class="card no-print" id="saved-records-card">
+    <h2>
+      <span>Hồ sơ trẻ đã lưu trên máy (<span id="saved-count">0</span>)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="action-btn btn-secondary" id="btn-export-json" style="font-size:0.8rem;padding:4px 10px;">⬇️ Sao lưu JSON</button>
+        <label class="action-btn btn-secondary" style="font-size:0.8rem;padding:4px 10px;cursor:pointer;">
+          ⬆️ Khôi phục JSON <input type="file" id="input-import-json" accept=".json" style="display:none">
+        </label>
+      </div>
+    </h2>
+    <div id="saved-list" class="saved-list">
+      <em style="color:var(--muted);font-size:0.9rem;">Chưa có hồ sơ nào được lưu. Nhập thông tin bên dưới và bấm "Lưu hồ sơ".</em>
+    </div>
+  </div>
+
+  <!-- Print Only Header -->
+  <div id="print-header">
+    <div style="font-weight:bold;font-size:14pt;text-transform:uppercase;">PHIẾU TỔNG HỢP KẾT QUẢ QUAN SÁT SÀNG LỌC PHÁT TRIỂN TRẺ</div>
+    <div style="font-style:italic;font-size:12pt;" id="print-subtitle">Công cụ áp dụng: Hệ thống KVP_LV02 – Trẻ 2–3 tuổi (24–36 tháng)</div>
+  </div>
+
+  <!-- I. Thông tin hành chính -->
+  <div class="card">
+    <h2>I. Thông tin hành chính & Hồ sơ trẻ</h2>
+    <div class="grid-form">
+      <div class="form-group">
+        <label class="field-label" for="orgName">Đơn vị / Trung tâm</label>
+        <input type="text" id="orgName" value="Trung tâm Hỗ trợ Phát triển Giáo dục Hòa nhập Vĩnh Long">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="childName">Họ và tên trẻ *</label>
+        <input type="text" id="childName" placeholder="Ví dụ: Nguyễn Minh Khang">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="childGender">Giới tính</label>
+        <select id="childGender">
+          <option value="Nam">Nam</option>
+          <option value="Nữ">Nữ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="childDob">Ngày sinh</label>
+        <input type="date" id="childDob">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="childAgeMonths">Tuổi thực tế (tháng)</label>
+        <input type="number" id="childAgeMonths" min="12" max="84" placeholder="VD: 36">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="caregiver">Người chăm sóc chính</label>
+        <input type="text" id="caregiver" placeholder="Bố / Mẹ / Ông bà...">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="healthStatus">Tình trạng sức khỏe</label>
+        <input type="text" id="healthStatus" value="Bình thường">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="observerName">Người quan sát / Giáo viên</label>
+        <input type="text" id="observerName" value="Lê Bửu Hoàng Oanh">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="obsDate">Ngày đánh giá</label>
+        <input type="date" id="obsDate">
+      </div>
+    </div>
+  </div>
+
+  <!-- II. Bảng chấm điểm chi tiết -->
+  <div class="card" id="assessment-section">
+    <h2>
+      <span>II. Quan sát & Chấm điểm theo 11 lĩnh vực</span>
+      <span style="font-size:0.85rem;font-weight:normal;color:var(--muted);">0 = Không làm được | 1 = Làm được một phần | 2 = Làm tốt, đúng tuổi</span>
+    </h2>
+
+    <div class="level-tabs" role="tablist">
+      <button type="button" class="level-tab active" id="tab-LV02" data-level="LV02">KVP_LV02: Trẻ 2–3 tuổi (24–36 tháng)</button>
+      <button type="button" class="level-tab" id="tab-LV03" data-level="LV03">KVP_LV03: Trẻ 3–4 tuổi (36–48 tháng)</button>
+      <button type="button" class="level-tab" id="tab-LV04" data-level="LV04">KVP_LV04: Trẻ 4–5 tuổi (48–60 tháng)</button>
+    </div>
+
+    <div id="domains-container"></div>
+  </div>
+
+  <!-- III. Kết quả tổng hợp & Biểu đồ -->
+  <div class="card">
+    <h2>III. Kết quả tổng hợp & Ước tính tuổi phát triển</h2>
+
+    <div class="kpi-cards">
+      <div class="kpi">
+        <div class="k-label">TỔNG ĐIỂM TOÀN PHIẾU</div>
+        <div class="k-val" id="kpi-total-score">0 / 74 điểm</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">SỐ LĨNH VỰC ĐẠT CHUẨN "ĐÚNG TUỔI"</div>
+        <div class="k-val" id="kpi-passed-domains">0 / 11 lĩnh vực</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">TUỔI PHÁT TRIỂN ƯỚC TÍNH</div>
+        <div class="k-val" id="kpi-dev-age" style="color:var(--accent);">&lt; 24 tháng</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">KẾT LUẬN SÀNG LỌC</div>
+        <div class="k-val" id="kpi-conclusion" style="font-size:1.05rem;">Chưa đủ dữ liệu</div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div>
+        <table class="summary-table" id="summary-table">
+          <thead>
+            <tr>
+              <th>Lĩnh vực phát triển</th>
+              <th style="text-align:center;">Điểm</th>
+              <th style="text-align:center;">Phân loại</th>
+              <th>Ghi chú biểu hiện</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-box">
+        <div style="font-weight:700;color:var(--primary);margin-bottom:8px;font-size:0.95rem;">Biểu đồ năng lực 11 lĩnh vực (% đạt được)</div>
+        <svg id="radar-svg" width="360" height="340" viewBox="0 0 360 340"></svg>
+        <div style="font-size:0.8rem;color:var(--muted);text-align:center;margin-top:4px;">
+          Vùng xanh: Mức đạt của trẻ | Vòng nét đứt: Ngưỡng đạt đúng tuổi (~83%)
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;">
+      <label class="field-label" for="recommendations" style="display:block;margin-bottom:6px;font-size:0.95rem;color:var(--primary);">IV. Định hướng mục tiêu can thiệp sớm & Khuyến nghị chuyên môn:</label>
+      <textarea id="recommendations" rows="4" style="width:100%;" placeholder="Hệ thống tự động gợi ý mục tiêu ưu tiên dựa trên các lĩnh vực chậm, bạn có thể chỉnh sửa trực tiếp tại đây..."></textarea>
+      <div style="font-size:0.82rem;font-style:italic;color:var(--muted);margin-top:6px;">
+        * Lưu ý: Phiếu quan sát có tính sàng lọc giáo dục, không thay thế chẩn đoán chuyên môn. Nên kết hợp quan sát thực tế, phỏng vấn phụ huynh, thăm khám lâm sàng và các công cụ đánh giá chuẩn hóa khi cần.
+      </div>
+    </div>
+
+    <div class="print-signatures">
+      <div style="text-align:center;width:45%;">
+        <strong>ĐẠI DIỆN GIA ĐÌNH / PHỤ HUYNH</strong><br>
+        <em style="font-size:11pt;">(Ký và ghi rõ họ tên)</em>
+      </div>
+      <div style="text-align:center;width:45%;">
+        <strong>NGƯỜI QUAN SÁT / GIÁO VIÊN</strong><br>
+        <em style="font-size:11pt;">(Ký và ghi rõ họ tên)</em><br><br><br><br>
+        <strong id="print-sign-observer">Lê Bửu Hoàng Oanh</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const KVP_DATA = {
+  LV02: {
+    title: "KVP_LV02 – Trẻ 2–3 tuổi (24–36 tháng)",
+    ageRanges: [
+      { min: 9, max: 11, age: "34–36 tháng", desc: "Gần đạt chuẩn toàn diện" },
+      { min: 6, max: 8,  age: "30–33 tháng", desc: "Phát triển khá tốt" },
+      { min: 4, max: 5,  age: "27–29 tháng", desc: "Phát triển trung bình (cần hỗ trợ)" },
+      { min: 2, max: 3,  age: "24–26 tháng", desc: "Chậm rõ, cần can thiệp" },
+      { min: 0, max: 1,  age: "< 24 tháng",  desc: "Nguy cơ cao, cần đánh giá chuyên sâu" }
+    ],
+    domains: [
+      { id: "d1", name: "1. Vận động thô", max: 8, items: [
+        "Chạy nhanh, dừng không té",
+        "Leo cầu thang không cần vịn",
+        "Nhảy tại chỗ 2 chân",
+        "Đứng 1 chân, giữ thăng bằng"
+      ]},
+      { id: "d2", name: "2. Vận động tinh", max: 8, items: [
+        "Xếp chồng 4–6 khối gỗ",
+        "Mở nắp chai, vặn nắp",
+        "Dùng thìa xúc ăn",
+        "Tô màu đúng vùng, cầm bút đúng"
+      ]},
+      { id: "d3", name: "3. Ngôn ngữ thụ động", max: 8, items: [
+        "Nghe – làm theo mệnh lệnh đơn giản",
+        "Hiểu câu nói 2–3 bước",
+        "Phân biệt câu hỏi đơn giản",
+        "Biết nhiều từ quen thuộc (~300 từ)"
+      ]},
+      { id: "d4", name: "4. Ngôn ngữ biểu cảm", max: 8, items: [
+        "Nói được ≥50 từ",
+        "Biết nói câu 2–3 từ",
+        "Gọi tên người thân quen",
+        "Kể lại sự việc đơn giản"
+      ]},
+      { id: "d5", name: "5. Giao tiếp – tương tác", max: 8, items: [
+        "Chủ động lại gần, trò chuyện đơn giản",
+        "Bắt chước hành động, âm thanh",
+        "Biết chia sẻ đồ chơi với bạn",
+        "Chờ đến lượt, biết giao tiếp cảm xúc"
+      ]},
+      { id: "d6", name: "6. Cảm giác", max: 6, items: [
+        "Phản ứng phù hợp với tiếng lớn",
+        "Không quá nhạy cảm bất thường với ánh sáng, chạm",
+        "Không né tránh hoặc tìm kiếm cảm giác mạnh quá mức"
+      ]},
+      { id: "d7", name: "7. Cảm xúc", max: 6, items: [
+        "Cười, giận, buồn rõ ràng",
+        "Dễ dịu khi được an ủi, hướng dẫn",
+        "Biết thể hiện cảm xúc đơn giản"
+      ]},
+      { id: "d8", name: "8. Tự phục vụ", max: 8, items: [
+        "Tự mặc – cởi áo đơn giản",
+        "Biết xúc ăn – cầm thìa đúng cách",
+        "Báo khi muốn đi vệ sinh",
+        "Biết rửa tay sau khi chơi, ăn"
+      ]},
+      { id: "d9", name: "9. Nhận thức – tư duy", max: 6, items: [
+        "Nhận biết màu, hình đơn giản",
+        "Dùng đồ đúng công dụng (thìa, ly...)",
+        "Biết phân loại nhóm: xe, thú, quả..."
+      ]},
+      { id: "d10", name: "10. Chơi – tư duy tượng trưng", max: 6, items: [
+        "Giải quyết vấn đề đơn giản (lấy đồ bị kẹt)",
+        "Chơi giả vờ: nấu ăn, bán hàng...",
+        "Tạo tình huống khi chơi & dùng vật thay thế"
+      ]},
+      { id: "d11", name: "11. Hành vi đặc trưng", max: 6, items: [
+        "Tự chơi ≥5 phút & duy trì giao tiếp mắt phù hợp",
+        "Không gắn bó bất thường đồ vật hay lặp lại động tác (xoay tay, nhảy, đập)",
+        "Thích nghi tốt, không chống đối mạnh khi thay đổi thói quen"
+      ]}
+    ]
+  },
+  LV03: {
+    title: "KVP_LV03 – Trẻ 3–4 tuổi (36–48 tháng)",
+    ageRanges: [
+      { min: 9, max: 11, age: "42–48 tháng", desc: "Gần đạt chuẩn toàn diện" },
+      { min: 6, max: 8,  age: "36–41 tháng", desc: "Phát triển khá tốt" },
+      { min: 4, max: 5,  age: "30–35 tháng", desc: "Phát triển trung bình (cần hỗ trợ)" },
+      { min: 2, max: 3,  age: "24–29 tháng", desc: "Chậm rõ, cần can thiệp" },
+      { min: 0, max: 1,  age: "< 24 tháng",  desc: "Nguy cơ cao, cần đánh giá chuyên sâu" }
+    ],
+    domains: [
+      { id: "d1", name: "1. Vận động thô", max: 8, items: [
+        "Nhảy tại chỗ tách 2 chân",
+        "Bước đi bằng gót chân không té",
+        "Leo lên cầu thang không cần vịn",
+        "Đá trúng bóng đang lăn"
+      ]},
+      { id: "d2", name: "2. Vận động tinh", max: 8, items: [
+        "Vẽ vòng tròn kín",
+        "Xếp chồng 8 khối gỗ không rơi",
+        "Mở/lắp nắp chai nhựa",
+        "Cắt theo đường thẳng"
+      ]},
+      { id: "d3", name: "3. Ngôn ngữ thụ động", max: 8, items: [
+        "Hiểu mệnh lệnh 2 bước",
+        "Biết phân biệt trai – gái",
+        "Chỉ đúng 5 màu cơ bản",
+        "Phân loại nhóm đồ vật (xe, quả...)"
+      ]},
+      { id: "d4", name: "4. Ngôn ngữ biểu cảm", max: 8, items: [
+        "Nói được câu ≥3 từ rõ nghĩa",
+        "Tự kể lại sự việc đơn giản",
+        "Trả lời “cái gì”, “ai” đúng",
+        "Biết gọi giúp khi gặp khó khăn"
+      ]},
+      { id: "d5", name: "5. Giao tiếp – tương tác", max: 8, items: [
+        "Đáp lại lời mời chơi",
+        "Nhìn người khi giao tiếp",
+        "Biết chia lượt khi chơi",
+        "Tự chào – tạm biệt không nhắc"
+      ]},
+      { id: "d6", name: "6. Cảm giác", max: 6, items: [
+        "Phản ứng phù hợp với âm thanh, ánh sáng",
+        "Không thích xoay, nhún quá mức",
+        "Chạm được bột, cát, không phản ứng quá mức với chất lạ"
+      ]},
+      { id: "d7", name: "7. Cảm xúc", max: 6, items: [
+        "Biết phân biệt vui – buồn – giận",
+        "Biết điều chỉnh cảm xúc đơn giản",
+        "Chia sẻ cảm xúc với người lớn"
+      ]},
+      { id: "d8", name: "8. Tự phục vụ", max: 8, items: [
+        "Tự mặc áo, xỏ tay áo đúng",
+        "Tự xúc ăn gọn, không rơi",
+        "Biết rửa tay theo yêu cầu",
+        "Báo và đi vệ sinh đúng lúc"
+      ]},
+      { id: "d9", name: "9. Nhận thức – tư duy", max: 6, items: [
+        "Ghép hình đơn giản theo mẫu",
+        "Phân biệt hành vi đúng – sai",
+        "Tìm đồ bị giấu"
+      ]},
+      { id: "d10", name: "10. Chơi – tư duy tượng trưng", max: 6, items: [
+        "Chơi giả vờ có nội dung",
+        "Tạo tình huống khi chơi",
+        "Biết chơi nhóm nhỏ phối hợp"
+      ]},
+      { id: "d11", name: "11. Hành vi đặc trưng", max: 6, items: [
+        "Nhìn mặt khi được gọi tên",
+        "Dùng đồ vật đúng công dụng",
+        "Không phản ứng mạnh khi thay đổi thói quen"
+      ]}
+    ]
+  },
+  LV04: {
+    title: "KVP_LV04 – Trẻ 4–5 tuổi (48–60 tháng)",
+    ageRanges: [
+      { min: 9, max: 11, age: "58–60 tháng", desc: "Gần đạt chuẩn toàn diện" },
+      { min: 6, max: 8,  age: "54–57 tháng", desc: "Phát triển khá tốt" },
+      { min: 4, max: 5,  age: "50–53 tháng", desc: "Trung bình, cần hỗ trợ" },
+      { min: 2, max: 3,  age: "48–49 tháng", desc: "Chậm rõ, cần can thiệp" },
+      { min: 0, max: 1,  age: "< 48 tháng",  desc: "Nguy cơ cao, cần đánh giá sâu" }
+    ],
+    domains: [
+      { id: "d1", name: "1. Vận động thô", max: 8, items: [
+        "Bật nhảy 2 chân qua vật cản nhỏ",
+        "Leo cầu thang ≥10 bậc không vịn",
+        "Đứng 1 chân ≥5 giây",
+        "Chạy nhảy linh hoạt – phối hợp tốt"
+      ]},
+      { id: "d2", name: "2. Vận động tinh", max: 8, items: [
+        "Cắt giấy theo đường ≥10cm",
+        "Xâu ≥15 hạt nhỏ",
+        "Vẽ hình học đơn giản",
+        "Lắp ráp mô hình nhỏ 5–7 mảnh"
+      ]},
+      { id: "d3", name: "3. Ngôn ngữ thụ động", max: 8, items: [
+        "Hiểu mệnh lệnh 3–4 bước",
+        "Phân biệt khái niệm “trước–sau”",
+        "Nghe kể chuyện và trả lời đúng",
+        "Phân biệt từ trừu tượng, vị trí"
+      ]},
+      { id: "d4", name: "4. Ngôn ngữ biểu cảm", max: 8, items: [
+        "Kể chuyện ≥5 câu, dùng từ đa dạng",
+        "Trả lời câu hỏi mở",
+        "Dùng đúng đại từ (con, mẹ, cô...)",
+        "Mô tả hình ảnh hoặc hoạt động"
+      ]},
+      { id: "d5", name: "5. Giao tiếp – tương tác", max: 8, items: [
+        "Chủ động bắt chuyện, chia sẻ cảm xúc",
+        "Biết chờ lượt khi chơi nhóm",
+        "Giao tiếp bằng mắt và lời rõ ràng",
+        "Phản ứng xã hội phù hợp hoàn cảnh"
+      ]},
+      { id: "d6", name: "6. Cảm giác", max: 6, items: [
+        "Phản ứng bình thường với âm thanh lớn",
+        "Không quá nhạy với ánh sáng/chạm",
+        "Tò mò – khám phá cảm giác mới"
+      ]},
+      { id: "d7", name: "7. Cảm xúc", max: 6, items: [
+        "Gọi đúng tên cảm xúc bản thân",
+        "Biết điều chỉnh khi buồn, tức giận",
+        "Biết xin lỗi, chia sẻ cảm xúc"
+      ]},
+      { id: "d8", name: "8. Tự phục vụ", max: 8, items: [
+        "Mặc/cởi quần áo đơn giản",
+        "Ăn uống gọn gàng, dùng dụng cụ tốt",
+        "Rửa tay, báo đi vệ sinh đúng lúc",
+        "Dọn đồ chơi cá nhân sau chơi"
+      ]},
+      { id: "d9", name: "9. Nhận thức – tư duy", max: 6, items: [
+        "Đếm đến 10 – phân loại đúng",
+        "Nhận biết hình khối, kích thước",
+        "Giải quyết tình huống đơn giản"
+      ]},
+      { id: "d10", name: "10. Chơi – tư duy tượng trưng", max: 6, items: [
+        "Chơi giả vờ có kịch bản rõ",
+        "Biết lập kế hoạch chơi theo chủ đề",
+        "Phân vai chơi nhóm 3–5 bạn"
+      ]},
+      { id: "d11", name: "11. Hành vi đặc trưng", max: 6, items: [
+        "Không có hành vi lặp lại bất thường",
+        "Giao tiếp mắt – lời tự nhiên",
+        "Linh hoạt khi thay đổi hoạt động"
+      ]}
+    ]
+  }
+};
+
+let currentLevel = "LV02";
+let scores = {};
+let notes = {};
+let userEditedRec = false;
+let memoryRecords = [];
+
+function showToast(msg) {
+  const bar = document.getElementById("toast-bar");
+  document.getElementById("toast-msg").textContent = msg;
+  bar.style.display = "flex";
+}
+
+function readStorageList() {
+  try {
+    const raw = localStorage.getItem("kvp_records_v1");
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return memoryRecords;
+}
+
+function writeStorageList(list) {
+  memoryRecords = list;
+  try {
+    localStorage.setItem("kvp_records_v1", JSON.stringify(list));
+  } catch (e) {}
+}
+
+function calcAgeMonths() {
+  const dobVal = document.getElementById("childDob").value;
+  if (!dobVal) return;
+  const dob = new Date(dobVal);
+  const obsVal = document.getElementById("obsDate").value;
+  const refDate = obsVal ? new Date(obsVal) : new Date();
+  let months = (refDate.getFullYear() - dob.getFullYear()) * 12 + (refDate.getMonth() - dob.getMonth());
+  if (refDate.getDate() < dob.getDate()) months--;
+  if (months > 0) {
+    document.getElementById("childAgeMonths").value = months;
+    if (months >= 24 && months < 36 && currentLevel !== "LV02") selectLevel("LV02");
+    else if (months >= 36 && months < 48 && currentLevel !== "LV03") selectLevel("LV03");
+    else if (months >= 48 && months <= 65 && currentLevel !== "LV04") selectLevel("LV04");
+  }
+  updateSummary();
+}
+
+function selectLevel(lv) {
+  if (!KVP_DATA[lv]) return;
+  currentLevel = lv;
+  document.querySelectorAll(".level-tab").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-level") === lv);
+  });
+  document.getElementById("print-subtitle").textContent = "Công cụ áp dụng: Hệ thống " + KVP_DATA[lv].title;
+  renderDomains();
+  updateSummary();
+  showToast("Đã chuyển sang phiếu đánh giá: " + KVP_DATA[lv].title);
+}
+
+function setScore(key, val) {
+  scores[key] = val;
+  renderDomains();
+  updateSummary();
+}
+
+function setNote(domainId, val) {
+  notes[domainId] = val;
+  updateSummary();
+}
+
+function classifyDomain(score, max) {
+  if (max === 8) {
+    if (score >= 7) return { label: "Đúng tuổi", cls: "badge-ok", passed: true };
+    if (score >= 5) return { label: "Chậm nhẹ", cls: "badge-mild", passed: false };
+    return { label: "Chậm rõ rệt", cls: "badge-severe", passed: false };
+  } else {
+    if (score >= 5) return { label: "Đúng tuổi", cls: "badge-ok", passed: true };
+    if (score >= 3) return { label: "Chậm nhẹ", cls: "badge-mild", passed: false };
+    return { label: "Chậm rõ rệt", cls: "badge-severe", passed: false };
+  }
+}
+
+function renderDomains() {
+  const container = document.getElementById("domains-container");
+  const domains = KVP_DATA[currentLevel].domains;
+  container.innerHTML = "";
+
+  domains.forEach(d => {
+    let dScore = 0;
+    let answeredCount = 0;
+    d.items.forEach((_, idx) => {
+      const k = `${d.id}_${idx}`;
+      if (scores[k] !== undefined) {
+        dScore += scores[k];
+        answeredCount++;
+      }
+    });
+
+    const status = answeredCount === 0
+      ? { label: "Chưa chấm", cls: "badge-neutral" }
+      : classifyDomain(dScore, d.max);
+
+    const block = document.createElement("div");
+    block.className = "domain-block";
+
+    const header = document.createElement("div");
+    header.className = "domain-header";
+    header.innerHTML = `<span class="domain-title">${d.name}</span><div><strong style="margin-right:8px;">${dScore}/${d.max} điểm</strong><span class="badge ${status.cls}">${status.label}</span></div>`;
+    block.appendChild(header);
+
+    d.items.forEach((itemText, idx) => {
+      const k = `${d.id}_${idx}`;
+      const val = scores[k];
+      const row = document.createElement("div");
+      row.className = "indicator-row";
+
+      const txt = document.createElement("div");
+      txt.className = "indicator-text";
+      txt.textContent = `${idx + 1}. ${itemText}`;
+
+      const grp = document.createElement("div");
+      grp.className = "score-group";
+
+      [
+        { sc: 0, lbl: "0 - Không làm được", selCls: "selected-0" },
+        { sc: 1, lbl: "1 - Một phần", selCls: "selected-1" },
+        { sc: 2, lbl: "2 - Đúng tuổi", selCls: "selected-2" }
+      ].forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "score-btn" + (val === opt.sc ? " " + opt.selCls : "");
+        btn.textContent = opt.lbl;
+        btn.addEventListener("click", () => setScore(k, opt.sc));
+        grp.appendChild(btn);
+      });
+
+      row.appendChild(txt);
+      row.appendChild(grp);
+      block.appendChild(row);
+    });
+
+    const noteDiv = document.createElement("div");
+    noteDiv.className = "domain-note";
+    const noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.placeholder = `Ghi chú biểu hiện thực tế ở lĩnh vực ${d.name.replace(/^\d+\.\s*/, "")}...`;
+    noteInput.value = notes[d.id] || "";
+    noteInput.addEventListener("input", e => setNote(d.id, e.target.value));
+    noteDiv.appendChild(noteInput);
+    block.appendChild(noteDiv);
+
+    container.appendChild(block);
+  });
+}
+
+function updateSummary() {
+  const lvObj = KVP_DATA[currentLevel];
+  const tbody = document.getElementById("summary-tbody");
+  let tbodyHtml = "";
+  let totalScore = 0;
+  let passedCount = 0;
+  let radarValues = [];
+  let weakDomains = [];
+
+  lvObj.domains.forEach(d => {
+    let dScore = 0;
+    d.items.forEach((_, idx) => {
+      const k = `${d.id}_${idx}`;
+      if (scores[k] !== undefined) dScore += scores[k];
+    });
+    totalScore += dScore;
+    const st = classifyDomain(dScore, d.max);
+    if (st.passed) passedCount++;
+    else weakDomains.push(`${d.name.replace(/^\d+\.\s*/, "")} (${st.label})`);
+
+    radarValues.push({
+      label: d.name.replace(/^\d+\.\s*/, ""),
+      pct: dScore / d.max
+    });
+
+    tbodyHtml += `<tr>
+      <td><strong>${d.name}</strong></td>
+      <td style="text-align:center;">${dScore}/${d.max}</td>
+      <td style="text-align:center;"><span class="badge ${st.cls}">${st.label}</span></td>
+      <td>${notes[d.id] || ""}</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = tbodyHtml;
+  document.getElementById("kpi-total-score").textContent = `${totalScore} / 74 điểm`;
+  document.getElementById("kpi-passed-domains").textContent = `${passedCount} / 11 lĩnh vực`;
+
+  const matchRange = lvObj.ageRanges.find(r => passedCount >= r.min && passedCount <= r.max) || lvObj.ageRanges[4];
+  document.getElementById("kpi-dev-age").textContent = matchRange.age;
+  document.getElementById("kpi-conclusion").textContent = matchRange.desc;
+  document.getElementById("print-sign-observer").textContent = document.getElementById("observerName").value || "";
+
+  if (!userEditedRec) {
+    const priorityList = weakDomains.slice(0, 3).join(", ");
+    document.getElementById("recommendations").value =
+      `1. Kết quả sàng lọc cho thấy trẻ đạt ${passedCount}/11 lĩnh vực đúng tuổi (ước tính tuổi phát triển: ${matchRange.age} – ${matchRange.desc}).\n` +
+      (weakDomains.length > 0
+        ? `2. Lĩnh vực cần ưu tiên hỗ trợ trong kế hoạch giáo dục cá nhân (IEP): ${priorityList}.\n`
+        : `2. Trẻ phát triển đồng đều các lĩnh vực, tiếp tục duy trì hoạt động kích thích phát triển theo độ tuổi.\n`) +
+      `3. Phối hợp gia đình thực hành các bài tập trực quan ngắn gọn hằng ngày và theo dõi tiến bộ sau 3 tháng.`;
+  }
+
+  drawRadarChart(radarValues);
+}
+
+function drawRadarChart(data) {
+  const svg = document.getElementById("radar-svg");
+  const cx = 180, cy = 170, maxR = 110;
+  const n = data.length;
+  let out = "";
+
+  [0.25, 0.5, 0.75, 1.0].forEach(lvl => {
+    let pts = [];
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      pts.push(`${cx + maxR * lvl * Math.cos(angle)},${cy + maxR * lvl * Math.sin(angle)}`);
+    }
+    out += `<polygon points="${pts.join(" ")}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+  });
+
+  let targetPts = [];
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    targetPts.push(`${cx + maxR * 0.83 * Math.cos(angle)},${cy + maxR * 0.83 * Math.sin(angle)}`);
+  }
+  out += `<polygon points="${targetPts.join(" ")}" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    const x2 = cx + maxR * Math.cos(angle);
+    const y2 = cy + maxR * Math.sin(angle);
+    out += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1"/>`;
+
+    const lx = cx + (maxR + 24) * Math.cos(angle);
+    const ly = cy + (maxR + 18) * Math.sin(angle);
+    const shortName = data[i].label.split("–")[0].trim();
+    out += `<text x="${lx}" y="${ly}" font-size="10" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">${shortName}</text>`;
+  }
+
+  let childPts = [];
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    const r = maxR * data[i].pct;
+    childPts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
+  }
+  out += `<polygon points="${childPts.join(" ")}" fill="rgba(13, 148, 136, 0.28)" stroke="#0d9488" stroke-width="2.5"/>`;
+
+  childPts.forEach(pt => {
+    const [px, py] = pt.split(",");
+    out += `<circle cx="${px}" cy="${py}" r="3.5" fill="#1b365d"/>`;
+  });
+
+  svg.innerHTML = out;
+}
+
+function getFormPayload() {
+  return {
+    id: Date.now(),
+    level: currentLevel,
+    orgName: document.getElementById("orgName").value,
+    childName: document.getElementById("childName").value.trim() || "Trẻ chưa đặt tên",
+    childGender: document.getElementById("childGender").value,
+    childDob: document.getElementById("childDob").value,
+    childAgeMonths: document.getElementById("childAgeMonths").value,
+    caregiver: document.getElementById("caregiver").value,
+    healthStatus: document.getElementById("healthStatus").value,
+    observerName: document.getElementById("observerName").value,
+    obsDate: document.getElementById("obsDate").value,
+    recommendations: document.getElementById("recommendations").value,
+    scores: { ...scores },
+    notes: { ...notes }
+  };
+}
+
+function saveRecord() {
+  const payload = getFormPayload();
+  const list = readStorageList();
+  const existingIdx = list.findIndex(r => r.childName === payload.childName && r.obsDate === payload.obsDate && r.level === payload.level);
+  if (existingIdx >= 0) list[existingIdx] = payload;
+  else list.unshift(payload);
+  writeStorageList(list);
+  renderSavedList();
+  showToast("Đã lưu hồ sơ của trẻ: " + payload.childName);
+}
+
+function loadRecord(idx) {
+  const list = readStorageList();
+  const r = list[idx];
+  if (!r) return;
+  document.getElementById("orgName").value = r.orgName || "";
+  document.getElementById("childName").value = r.childName || "";
+  document.getElementById("childGender").value = r.childGender || "Nam";
+  document.getElementById("childDob").value = r.childDob || "";
+  document.getElementById("childAgeMonths").value = r.childAgeMonths || "";
+  document.getElementById("caregiver").value = r.caregiver || "";
+  document.getElementById("healthStatus").value = r.healthStatus || "Bình thường";
+  document.getElementById("observerName").value = r.observerName || "";
+  document.getElementById("obsDate").value = r.obsDate || "";
+  scores = { ...(r.scores || {}) };
+  notes = { ...(r.notes || {}) };
+  userEditedRec = true;
+  document.getElementById("recommendations").value = r.recommendations || "";
+  selectLevel(r.level || "LV02");
+  showToast("Đã tải hồ sơ: " + r.childName);
+}
+
+function deleteRecord(idx) {
+  const list = readStorageList();
+  const removed = list[idx];
+  list.splice(idx, 1);
+  writeStorageList(list);
+  renderSavedList();
+  showToast("Đã xóa hồ sơ: " + (removed ? removed.childName : ""));
+}
+
+function renderSavedList() {
+  const list = readStorageList();
+  document.getElementById("saved-count").textContent = list.length;
+  const container = document.getElementById("saved-list");
+  container.innerHTML = "";
+  if (list.length === 0) {
+    container.innerHTML = `<em style="color:var(--muted);font-size:0.9rem;">Chưa có hồ sơ nào được lưu. Nhập thông tin bên dưới và bấm "Lưu hồ sơ".</em>`;
+    return;
+  }
+  list.forEach((r, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "saved-chip";
+
+    const sp = document.createElement("span");
+    sp.className = "load-link";
+    sp.textContent = `${r.childName} (${r.level} - ${r.obsDate || "N/A"})`;
+    sp.addEventListener("click", () => loadRecord(idx));
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del-btn";
+    del.textContent = "✕";
+    del.addEventListener("click", () => deleteRecord(idx));
+
+    chip.appendChild(sp);
+    chip.appendChild(del);
+    container.appendChild(chip);
+  });
+}
+
+function resetForm() {
+  document.getElementById("childName").value = "";
+  document.getElementById("childDob").value = "";
+  document.getElementById("childAgeMonths").value = "";
+  document.getElementById("caregiver").value = "";
+  document.getElementById("healthStatus").value = "Bình thường";
+  scores = {};
+  notes = {};
+  userEditedRec = false;
+  renderDomains();
+  updateSummary();
+  showToast("Đã tạo phiếu đánh giá mới.");
+}
+
+function exportAllJSON() {
+  const list = readStorageList();
+  const blob = new Blob([JSON.stringify(list, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Sao_luu_Ho_so_KVP_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast("Đã xuất file sao lưu JSON.");
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data)) {
+        writeStorageList(data);
+        renderSavedList();
+        showToast("Khôi phục thành công " + data.length + " hồ sơ!");
+      }
+    } catch (err) {
+      showToast("File JSON không hợp lệ.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportWordDoc() {
+  const p = getFormPayload();
+  const lvObj = KVP_DATA[currentLevel];
+  const totalScoreText = document.getElementById("kpi-total-score").textContent;
+  const passedText = document.getElementById("kpi-passed-domains").textContent;
+  const devAgeText = document.getElementById("kpi-dev-age").textContent;
+  const concText = document.getElementById("kpi-conclusion").textContent;
+
+  let rowsHtml = "";
+  lvObj.domains.forEach(d => {
+    let dScore = 0;
+    d.items.forEach((_, idx) => {
+      const k = `${d.id}_${idx}`;
+      if (scores[k] !== undefined) dScore += scores[k];
+    });
+    const st = classifyDomain(dScore, d.max);
+    rowsHtml += `<tr>
+      <td><b>${d.name}</b></td>
+      <td style="text-align:center;">${dScore}/${d.max}</td>
+      <td style="text-align:center;">${st.label}</td>
+      <td>${notes[d.id] || ""}</td>
+    </tr>`;
+  });
+
+  const recFormatted = (p.recommendations || "").split("\n").join("<br>");
+
+  const docHtml =
+    `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>` +
+    `<head><meta charset='utf-8'><title>Phieu Danh Gia KVP</title>` +
+    `<style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.3;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #000;padding:5px 8px;}th{background-color:#f0f0f0;}</style></head>` +
+    `<body>` +
+    `<p style="text-align:center;font-weight:bold;margin-bottom:2px;">${(p.orgName || "").toUpperCase()}</p>` +
+    `<h2 style="text-align:center;margin-top:4px;margin-bottom:2px;">PHIẾU TỔNG HỢP KẾT QUẢ QUAN SÁT SÀNG LỌC PHÁT TRIỂN TRẺ</h2>` +
+    `<p style="text-align:center;font-style:italic;margin-top:0;">(Công cụ áp dụng: Hệ thống ${lvObj.title})</p>` +
+    `<p><b>I. THÔNG TIN CHUNG</b></p>` +
+    `<p>• <b>Họ và tên trẻ:</b> ${p.childName} &nbsp;&nbsp;&nbsp; <b>Giới tính:</b> ${p.childGender} &nbsp;&nbsp;&nbsp; <b>Ngày sinh:</b> ${p.childDob || "..."} (${p.childAgeMonths || "..."} tháng)<br>` +
+    `• <b>Người chăm sóc chính:</b> ${p.caregiver || "..."} &nbsp;&nbsp;&nbsp; <b>Tình trạng sức khỏe:</b> ${p.healthStatus}<br>` +
+    `• <b>Người quan sát:</b> ${p.observerName} &nbsp;&nbsp;&nbsp; <b>Ngày đánh giá:</b> ${p.obsDate}</p>` +
+    `<p><b>II. BẢNG TỔNG HỢP ĐIỂM 11 LĨNH VỰC</b></p>` +
+    `<table><tr><th style="width:32%;">Lĩnh vực phát triển</th><th style="width:14%;">Điểm đạt</th><th style="width:18%;">Phân loại</th><th style="width:36%;">Ghi chú biểu hiện</th></tr>${rowsHtml}</table>` +
+    `<p><b>III. KẾT LUẬN TỔNG QUÁT</b></p>` +
+    `<p>• <b>Tổng điểm toàn phiếu:</b> ${totalScoreText}<br>` +
+    `• <b>Số lĩnh vực đạt chuẩn "Đúng tuổi":</b> ${passedText}<br>` +
+    `• <b>Tuổi phát triển ước tính:</b> ${devAgeText} (so với tuổi thực ${p.childAgeMonths || "..."} tháng)<br>` +
+    `• <b>Đánh giá chung:</b> ${concText}</p>` +
+    `<p><b>IV. ĐỊNH HƯỚNG MỤC TIÊU CAN THIỆP SỚM & KHUYẾN NGHỊ</b></p>` +
+    `<p>${recFormatted}</p>` +
+    `<p style="font-style:italic;font-size:11.5pt;">* Lưu ý: Phiếu quan sát có tính sàng lọc, không thay thế chẩn đoán chuyên môn. Nên kết hợp quan sát thực tế, phỏng vấn phụ huynh, thăm khám lâm sàng và các công cụ đánh giá chuẩn hóa khi cần.</p>` +
+    `<table style="border:none;margin-top:20px;"><tr style="border:none;"><td style="border:none;text-align:center;width:50%;"><b>ĐẠI DIỆN GIA ĐÌNH</b><br><i>(Ký và ghi rõ họ tên)</i></td><td style="border:none;text-align:center;width:50%;"><b>NGƯỜI QUAN SÁT / GIÁO VIÊN</b><br><i>(Ký và ghi rõ họ tên)</i><br><br><br><br><b>${p.observerName}</b></td></tr></table>` +
+    `</body></html>`;
+
+  const blob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Phieu_KVP_${p.childName.replace(/\s+/g, "_")}_${p.obsDate || "export"}.doc`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast("Đã xuất file Word (.doc): " + link.download);
+}
+
+function bindEvents() {
+  document.getElementById("btn-new").addEventListener("click", resetForm);
+  document.getElementById("btn-save").addEventListener("click", saveRecord);
+  document.getElementById("btn-export-doc").addEventListener("click", exportWordDoc);
+  document.getElementById("btn-print").addEventListener("click", () => window.print());
+  document.getElementById("btn-export-json").addEventListener("click", exportAllJSON);
+  document.getElementById("input-import-json").addEventListener("change", importJSON);
+  document.getElementById("toast-close").addEventListener("click", () => {
+    document.getElementById("toast-bar").style.display = "none";
+  });
+
+  ["orgName", "childName", "childGender", "childAgeMonths", "caregiver", "healthStatus", "observerName", "obsDate"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateSummary);
+    document.getElementById(id).addEventListener("change", updateSummary);
+  });
+
+  document.getElementById("childDob").addEventListener("change", calcAgeMonths);
+  document.getElementById("recommendations").addEventListener("input", () => {
+    userEditedRec = true;
+  });
+
+  document.querySelectorAll(".level-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      const lv = tab.getAttribute("data-level");
+      selectLevel(lv);
+    });
+  });
+}
+
+function init() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById("obsDate").value = today;
+  bindEvents();
+  renderDomains();
+  updateSummary();
+  renderSavedList();
+}
+
+init();
+</script>
+</body>
+</html>
